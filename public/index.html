@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini TTS Web</title>
+  <title>Umar dan Izz TTS Web</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -19,7 +19,7 @@
       padding: 28px;
       border-radius: 16px;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
     h1 { font-size: 22px; margin-top: 0; margin-bottom: 20px; }
@@ -35,6 +35,15 @@
       font-size: 14px;
     }
     textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+    .mt-8 { margin-top: 8px; }
     button {
       width: 100%;
       margin-top: 20px;
@@ -69,19 +78,73 @@
 </head>
 <body>
   <div class="card">
-    <h1>🎙️ Gemini TTS Web</h1>
+    <h1>🎙️ Umar dan Izz TTS Web</h1>
 
-    <label>Pilih Suara (Voice)</label>
+    <label>Pilih Karakter Suara (Voice)</label>
     <select id="voiceName">
-      <option value="Kore">Kore (Perempuan - Jernih)</option>
-      <option value="Aoede">Aoede (Perempuan - Hangat)</option>
-      <option value="Puck">Puck (Laki-laki - Santai/Ceria)</option>
-      <option value="Charon">Charon (Laki-laki - Berat/Tenang)</option>
-      <option value="Fenrir">Fenrir (Laki-laki - Tegas)</option>
+      <option value="Kore">Kore — Jernih &amp; Terang</option>
+      <option value="Aoede">Aoede — Hangat &amp; Ramah</option>
+      <option value="Leda">Leda — Muda &amp; Enerjik</option>
+      <option value="Zephyr">Zephyr — Lembut &amp; Mengalir</option>
+      <option value="Despina">Despina — Halus &amp; Santai</option>
+      <option value="Erinome">Erinome — Jelas &amp; Terstruktur</option>
+      <option value="Autonoe">Autonoe — Tenang &amp; Bersahabat</option>
+      <option value="Sulafat">Sulafat — Penuh Warna &amp; Ekspresif</option>
+      <option value="Puck">Puck — Ceria &amp; Santai</option>
+      <option value="Charon">Charon — Berat &amp; Tenang</option>
+      <option value="Fenrir">Fenrir — Tegas &amp; Berwibawa</option>
+      <option value="Orus">Orus — Mantap &amp; Informatif</option>
+      <option value="Enceladus">Enceladus — Berbisik / Napas Halus</option>
+      <option value="Iapetus">Iapetus — Jelas &amp; Percaya Diri</option>
+      <option value="Umbriel">Umbriel — Santai &amp; Mendalam</option>
+      <option value="Algieba">Algieba — Halus &amp; Berkarakter</option>
     </select>
 
-    <label>Gaya Bicara (Opsional)</label>
-    <input type="text" id="stylePrompt" placeholder="Contoh: Gaya santai seperti konten kreator, penuh semangat" />
+    <label>Gaya Bicara</label>
+    <select id="stylePreset" onchange="toggleCustomStyle()">
+      <option value="natural dan santai">Natural &amp; Santai</option>
+      <option value="sedih, lirih, dan penuh perasaan">Sedih</option>
+      <option value="riang, ceria, dan penuh semangat">Riang</option>
+      <option value="tegas, serius, dan berwibawa">Tegas</option>
+      <option value="seperti sedang bergosip seru dan berbisik rahasia">Gosip</option>
+      <option value="dramatis seperti pencerita kisah misteri atau sejarah">Dramatis / Bercerita</option>
+      <option value="berbisik pelan dan intim">Berbisik</option>
+      <option value="kesal, geram, dan tidak sabar">Kesal / Geram</option>
+      <option value="custom">Kustom (Tulis Sendiri)...</option>
+    </select>
+    <input
+      type="text"
+      id="styleCustom"
+      class="mt-8"
+      placeholder="Tulis gaya bicara kustom di sini..."
+      style="display: none;"
+    />
+
+    <label>Ekspresi / Reaksi Suara (Opsional)</label>
+    <div class="row-2">
+      <select id="expressionPreset" onchange="toggleCustomExpression()">
+        <option value="">Tanpa reaksi tambahan</option>
+        <option value="menghela napas pelan">Helaan napas (menghela napas pelan)</option>
+        <option value="tertawa kecil pelan">Ketawa kecil (tertawa kecil pelan)</option>
+        <option value="terkekeh geli">Terkekeh geli</option>
+        <option value="menarik napas panjang">Tarik napas panjang</option>
+        <option value="berdehem pelan">Berdehem pelan</option>
+        <option value="terkejut pelan">Terkejut pelan</option>
+        <option value="custom">Kustom (Tulis Sendiri)...</option>
+      </select>
+      <select id="expressionPosition">
+        <option value="awal">Di awal kalimat</option>
+        <option value="tengah">Di tengah kalimat</option>
+        <option value="akhir">Di akhir kalimat</option>
+      </select>
+    </div>
+    <input
+      type="text"
+      id="expressionCustom"
+      class="mt-8"
+      placeholder="Contoh: menghela napas kecewa lalu tertawa kecil"
+      style="display: none;"
+    />
 
     <label>Naskah Teks</label>
     <textarea id="scriptText" placeholder="Tulis naskah yang mau dibacakan di sini..."></textarea>
@@ -91,11 +154,23 @@
 
     <div class="result" id="resultBox">
       <audio id="audioPlayer" controls></audio>
-      <a id="downloadLink" class="download-btn" download="gemini-voiceover.wav">⬇️ Download Audio (.WAV)</a>
+      <a id="downloadLink" class="download-btn" download="umar-dan-izz-tts.wav">⬇️ Download Audio (.WAV)</a>
     </div>
   </div>
 
   <script>
+    function toggleCustomStyle() {
+      const preset = document.getElementById('stylePreset').value;
+      const customInput = document.getElementById('styleCustom');
+      customInput.style.display = preset === 'custom' ? 'block' : 'none';
+    }
+
+    function toggleCustomExpression() {
+      const preset = document.getElementById('expressionPreset').value;
+      const customInput = document.getElementById('expressionCustom');
+      customInput.style.display = preset === 'custom' ? 'block' : 'none';
+    }
+
     function pcmToWav(pcmBase64, sampleRate = 24000) {
       const binaryString = atob(pcmBase64);
       const len = binaryString.length;
@@ -127,8 +202,19 @@
 
     async function generateSpeech() {
       const voiceName = document.getElementById('voiceName').value;
-      const style = document.getElementById('stylePrompt').value.trim();
+      const stylePreset = document.getElementById('stylePreset').value;
+      const style = stylePreset === 'custom'
+        ? document.getElementById('styleCustom').value.trim()
+        : stylePreset;
+
+      const expressionPreset = document.getElementById('expressionPreset').value;
+      const expression = expressionPreset === 'custom'
+        ? document.getElementById('expressionCustom').value.trim()
+        : expressionPreset;
+
+      const expressionPosition = document.getElementById('expressionPosition').value;
       const script = document.getElementById('scriptText').value.trim();
+
       const btn = document.getElementById('generateBtn');
       const status = document.getElementById('statusText');
       const resultBox = document.getElementById('resultBox');
@@ -147,7 +233,7 @@
         const response = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ voiceName, style, script })
+          body: JSON.stringify({ voiceName, style, expression, expressionPosition, script })
         });
 
         const data = await response.json();
