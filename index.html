@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini TTS Web</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+    }
+    .card {
+      background: #1e293b;
+      padding: 28px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1 { font-size: 22px; margin-top: 0; margin-bottom: 20px; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; margin-top: 14px; }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #3b82f6;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    .result { margin-top: 22px; padding-top: 18px; border-top: 1px solid #334155; display: none; }
+    audio { width: 100%; margin-bottom: 12px; }
+    .download-btn {
+      display: inline-block;
+      text-align: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      background: #10b981;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .status { margin-top: 12px; font-size: 13px; color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎙️ Gemini TTS Web</h1>
+
+    <label>Pilih Suara (Voice)</label>
+    <select id="voiceName">
+      <option value="Kore">Kore (Perempuan - Jernih)</option>
+      <option value="Aoede">Aoede (Perempuan - Hangat)</option>
+      <option value="Puck">Puck (Laki-laki - Santai/Ceria)</option>
+      <option value="Charon">Charon (Laki-laki - Berat/Tenang)</option>
+      <option value="Fenrir">Fenrir (Laki-laki - Tegas)</option>
+    </select>
+
+    <label>Gaya Bicara (Opsional)</label>
+    <input type="text" id="stylePrompt" placeholder="Contoh: Gaya santai seperti konten kreator, penuh semangat" />
+
+    <label>Naskah Teks</label>
+    <textarea id="scriptText" placeholder="Tulis naskah yang mau dibacakan di sini..."></textarea>
+
+    <button id="generateBtn" onclick="generateSpeech()">Buat Suara</button>
+    <div class="status" id="statusText"></div>
+
+    <div class="result" id="resultBox">
+      <audio id="audioPlayer" controls></audio>
+      <a id="downloadLink" class="download-btn" download="gemini-voiceover.wav">⬇️ Download Audio (.WAV)</a>
+    </div>
+  </div>
+
+  <script>
+    function pcmToWav(pcmBase64, sampleRate = 24000) {
+      const binaryString = atob(pcmBase64);
+      const len = binaryString.length;
+      const pcmBytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) pcmBytes[i] = binaryString.charCodeAt(i);
+
+      const wavHeader = new ArrayBuffer(44);
+      const view = new DataView(wavHeader);
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + len, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, len, true);
+
+      return new Blob([wavHeader, pcmBytes], { type: 'audio/wav' });
+    }
+
+    async function generateSpeech() {
+      const voiceName = document.getElementById('voiceName').value;
+      const style = document.getElementById('stylePrompt').value.trim();
+      const script = document.getElementById('scriptText').value.trim();
+      const btn = document.getElementById('generateBtn');
+      const status = document.getElementById('statusText');
+      const resultBox = document.getElementById('resultBox');
+
+      status.textContent = '';
+      if (!script) {
+        status.textContent = 'Isi dulu naskah teks-nya ya.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sedang memproses suara...';
+      resultBox.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ voiceName, style, script })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Gagal memproses suara');
+
+        const mimeType = data.mimeType || '';
+        const base64Data = data.base64Data;
+
+        let audioBlob;
+        if (mimeType.includes('pcm') || mimeType.includes('L16')) {
+          audioBlob = pcmToWav(base64Data, 24000);
+        } else {
+          const byteChars = atob(base64Data);
+          const byteNumbers = new Array(byteChars.length);
+          for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+          audioBlob = new Blob([new Uint8Array(byteNumbers)], { type: mimeType || 'audio/wav' });
+        }
+
+        const audioUrl = URL.createObjectURL(audioBlob);
+        document.getElementById('audioPlayer').src = audioUrl;
+        document.getElementById('downloadLink').href = audioUrl;
+        resultBox.style.display = 'block';
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buat Suara';
+      }
+    }
+  </script>
+</body>
+</html>
