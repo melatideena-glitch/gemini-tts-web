@@ -9,17 +9,37 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { voiceName = 'Kore', style = '', script = '' } = req.body || {};
+    const {
+      voiceName = 'Kore',
+      style = '',
+      expression = '',
+      expressionPosition = 'awal',
+      script = ''
+    } = req.body || {};
+
     if (!script.trim()) {
       return res.status(400).json({ error: 'Naskah teks wajib diisi.' });
     }
 
-    const finalPrompt = style.trim()
-      ? `Bacakan teks berikut persis kata per kata dengan gaya: ${style.trim()}.\n\nTeks:\n"${script.trim()}"`
-      : `Bacakan teks berikut persis kata per kata:\n\n"${script.trim()}"`;
+    const instructions = [];
+    if (style.trim()) {
+      instructions.push(`Gaya bicara: ${style.trim()}`);
+    }
+    if (expression.trim()) {
+      instructions.push(
+        `Sisipkan reaksi/ekspresi alami berupa "${expression.trim()}" pada bagian ${expressionPosition} pembacaan`
+      );
+    }
 
+    const headerInstruction = instructions.length
+      ? `Bacakan teks berikut persis kata per kata dengan ketentuan berikut:\n- ${instructions.join('\n- ')}`
+      : 'Bacakan teks berikut persis kata per kata';
+
+    const finalPrompt = `${headerInstruction}\n\nTeks:\n"${script.trim()}"`;
+
+    const modelName = 'gemini-2.5-flash-preview-tts';
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -44,14 +64,22 @@ export default async function handler(req, res) {
       });
     }
 
-    const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-    if (!part) {
-      return res.status(500).json({ error: 'Audio tidak ditemukan di respons API.' });
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    const audioPart = parts.find(p => p.inlineData?.data) || parts.find(p => p.inline_data?.data);
+    const inlinePayload = audioPart?.inlineData || audioPart?.inline_data;
+
+    if (!inlinePayload?.data) {
+      const textFallback = parts.map(p => p.text).filter(Boolean).join(' ');
+      return res.status(500).json({
+        error: textFallback
+          ? `Model membalas teks (bukan audio): ${textFallback}`
+          : 'Audio tidak ditemukan di respons API.'
+      });
     }
 
     return res.status(200).json({
-      mimeType: part.inlineData.mimeType || 'audio/pcm',
-      base64Data: part.inlineData.data
+      mimeType: inlinePayload.mimeType || inlinePayload.mime_type || 'audio/pcm',
+      base64Data: inlinePayload.data
     });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Terjadi kesalahan server.' });
