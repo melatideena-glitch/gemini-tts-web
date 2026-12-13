@@ -61,19 +61,22 @@
     .result { margin-top: 22px; padding-top: 18px; border-top: 1px solid #334155; display: none; }
     audio { width: 100%; margin-bottom: 12px; }
     .download-btn {
-      display: inline-block;
+      display: block;
       text-align: center;
       width: 100%;
       box-sizing: border-box;
       padding: 12px;
       background: #10b981;
       color: white;
-      text-decoration: none;
+      border: none;
       border-radius: 10px;
       font-weight: 600;
       font-size: 14px;
+      margin-top: 0;
     }
+    .download-btn:hover { background: #059669; }
     .status { margin-top: 12px; font-size: 13px; color: #f87171; }
+    .hint { margin-top: 8px; font-size: 12px; color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -154,11 +157,15 @@
 
     <div class="result" id="resultBox">
       <audio id="audioPlayer" controls></audio>
-      <a id="downloadLink" class="download-btn" download="umar-dan-izz-tts.wav">⬇️ Download Audio (.WAV)</a>
+      <button type="button" id="downloadBtn" class="download-btn" onclick="downloadAudio()">⬇️ Download Audio (.WAV)</button>
+      <div class="hint">Jika di HP tidak otomatis tersimpan, tap titik tiga pada pemutar audio di atas lalu pilih Download.</div>
     </div>
   </div>
 
   <script>
+    let currentAudioBlob = null;
+    let currentAudioUrl = null;
+
     function toggleCustomStyle() {
       const preset = document.getElementById('stylePreset').value;
       const customInput = document.getElementById('styleCustom');
@@ -198,6 +205,21 @@
       view.setUint32(40, len, true);
 
       return new Blob([wavHeader, pcmBytes], { type: 'audio/wav' });
+    }
+
+    function downloadAudio() {
+      if (!currentAudioBlob) return;
+
+      const fileName = 'umar-dan-izz-tts.wav';
+      const url = currentAudioUrl || URL.createObjectURL(currentAudioBlob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
 
     async function generateSpeech() {
@@ -252,9 +274,14 @@
           audioBlob = new Blob([new Uint8Array(byteNumbers)], { type: mimeType || 'audio/wav' });
         }
 
-        const audioUrl = URL.createObjectURL(audioBlob);
-        document.getElementById('audioPlayer').src = audioUrl;
-        document.getElementById('downloadLink').href = audioUrl;
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+        }
+
+        currentAudioBlob = audioBlob;
+        currentAudioUrl = URL.createObjectURL(audioBlob);
+
+        document.getElementById('audioPlayer').src = currentAudioUrl;
         resultBox.style.display = 'block';
       } catch (err) {
         status.textContent = 'Error: ' + err.message;
