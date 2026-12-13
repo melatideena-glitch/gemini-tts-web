@@ -3,292 +3,725 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Umar dan Izz TTS Web</title>
+  <title>Studio Animasi Cerita Multi-AI</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
+      background: #090d16;
       color: #f8fafc;
+      margin: 0;
+      padding: 24px 16px;
       display: flex;
       justify-content: center;
-      padding: 40px 16px;
-      margin: 0;
     }
-    .card {
-      background: #1e293b;
-      padding: 28px;
+    .wrap { width: 100%; max-width: 860px; }
+    .panel {
+      background: #111827;
+      border: 1px solid #1f2937;
       border-radius: 16px;
-      width: 100%;
-      max-width: 580px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
-    h1 { font-size: 22px; margin-top: 0; margin-bottom: 20px; }
-    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; margin-top: 14px; }
-    input, select, textarea {
+    h1 { margin: 0 0 16px 0; font-size: 22px; }
+    h2 { margin: 0 0 10px 0; font-size: 16px; color: #e2e8f0; }
+    h3 { margin: 14px 0 6px 0; font-size: 14px; color: #93c5fd; }
+    label { display: block; font-size: 13px; color: #9ca3af; margin: 12px 0 6px; }
+    select, textarea, input {
       width: 100%;
       box-sizing: border-box;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      padding: 12px;
+      background: #090d16;
+      border: 1px solid #374151;
+      color: #f9fafb;
       border-radius: 10px;
+      padding: 11px 12px;
       font-size: 14px;
     }
-    textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    @media (max-width: 520px) {
-      .row-2 { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .row-3, .row-2 { grid-template-columns: 1fr; }
     }
-    .mt-8 { margin-top: 8px; }
-    button {
-      width: 100%;
-      margin-top: 20px;
+    .ref-box {
+      margin-top: 16px;
       padding: 14px;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (max-width: 640px) {
+      .ref-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .ref-btn {
+      background: #111827;
+      border: 1.5px solid #263244;
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ref-btn:hover { border-color: #60a5fa; }
+    .ref-btn.active {
+      border-color: #8b5cf6;
+      background: #1e1b4b;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px #8b5cf6;
+    }
+    .btn-primary, .btn-amber {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
       border: none;
       border-radius: 10px;
-      background: #3b82f6;
-      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-primary { background: #2563eb; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-amber { background: #d97706; }
+    .btn-amber:hover { background: #b45309; }
+    button:disabled { background: #4b5563 !important; cursor: not-allowed; }
+    .status { margin-top: 10px; font-size: 13px; color: #f87171; }
+    .section-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #1f2937;
+      display: none;
+    }
+    .voice-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .voice-bar audio {
+      flex: 1;
+      min-width: 210px;
+    }
+    .btn-download-audio {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #059669;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-download-audio:hover { background: #047857; }
+    .dur-info {
+      font-size: 12px;
+      color: #93c5fd;
+      margin-top: 8px;
+    }
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .btn-small {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #334155;
+      color: #f8fafc;
+      font-size: 12px;
       font-weight: 600;
-      font-size: 15px;
       cursor: pointer;
     }
-    button:hover { background: #2563eb; }
-    button:disabled { background: #475569; cursor: not-allowed; }
-    .result { margin-top: 22px; padding-top: 18px; border-top: 1px solid #334155; display: none; }
-    audio { width: 100%; margin-bottom: 12px; }
-    .download-btn {
-      display: block;
-      text-align: center;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      background: #10b981;
-      color: white;
-      border: none;
+    .btn-small:hover { background: #475569; }
+    .scene-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #090d16;
+      border: 1px solid #263244;
       border-radius: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      margin-top: 0;
+      padding: 10px 12px;
+      margin-bottom: 8px;
     }
-    .download-btn:hover { background: #059669; }
-    .status { margin-top: 12px; font-size: 13px; color: #f87171; }
-    .hint { margin-top: 8px; font-size: 12px; color: #94a3b8; }
+    .scene-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+    .prompt-line {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow-x: auto;
+      padding: 4px 2px;
+    }
+    .all-lines-box { margin-top: 14px; }
+    .all-lines-box textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      min-height: 140px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .meta-card {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mono-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+    .copied-toast {
+      position: sticky;
+      bottom: 10px;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      color: #a7f3d0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 12px;
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🎙️ Umar dan Izz TTS Web</h1>
+  <div class="wrap">
+    <div class="panel">
+      <h1>🎨 Studio Animasi Cerita Multi-AI</h1>
 
-    <label>Pilih Karakter Suara (Voice)</label>
-    <select id="voiceName">
-      <option value="Kore">Kore — Jernih &amp; Terang</option>
-      <option value="Aoede">Aoede — Hangat &amp; Ramah</option>
-      <option value="Leda">Leda — Muda &amp; Enerjik</option>
-      <option value="Zephyr">Zephyr — Lembut &amp; Mengalir</option>
-      <option value="Despina">Despina — Halus &amp; Santai</option>
-      <option value="Erinome">Erinome — Jelas &amp; Terstruktur</option>
-      <option value="Autonoe">Autonoe — Tenang &amp; Bersahabat</option>
-      <option value="Sulafat">Sulafat — Penuh Warna &amp; Ekspresif</option>
-      <option value="Puck">Puck — Ceria &amp; Santai</option>
-      <option value="Charon">Charon — Berat &amp; Tenang</option>
-      <option value="Fenrir">Fenrir — Tegas &amp; Berwibawa</option>
-      <option value="Orus">Orus — Mantap &amp; Informatif</option>
-      <option value="Enceladus">Enceladus — Berbisik / Napas Halus</option>
-      <option value="Iapetus">Iapetus — Jelas &amp; Percaya Diri</option>
-      <option value="Umbriel">Umbriel — Santai &amp; Mendalam</option>
-      <option value="Algieba">Algieba — Halus &amp; Berkarakter</option>
-    </select>
+      <label for="ideaInput">Ide Cerita</label>
+      <textarea id="ideaInput" placeholder="Contoh: bagaimana jika masyarakat indonesia adalah alien"></textarea>
 
-    <label>Gaya Bicara</label>
-    <select id="stylePreset" onchange="toggleCustomStyle()">
-      <option value="natural dan santai">Natural &amp; Santai</option>
-      <option value="sedih, lirih, dan penuh perasaan">Sedih</option>
-      <option value="riang, ceria, dan penuh semangat">Riang</option>
-      <option value="tegas, serius, dan berwibawa">Tegas</option>
-      <option value="seperti sedang bergosip seru dan berbisik rahasia">Gosip</option>
-      <option value="dramatis seperti pencerita kisah misteri atau sejarah">Dramatis / Bercerita</option>
-      <option value="berbisik pelan dan intim">Berbisik</option>
-      <option value="kesal, geram, dan tidak sabar">Kesal / Geram</option>
-      <option value="custom">Kustom (Tulis Sendiri)...</option>
-    </select>
-    <input
-      type="text"
-      id="styleCustom"
-      class="mt-8"
-      placeholder="Tulis gaya bicara kustom di sini..."
-      style="display: none;"
-    />
+      <div class="row-3">
+        <div>
+          <label for="providerSelect">AI Pembuat Naskah</label>
+          <select id="providerSelect" onchange="gantiProvider()">
+            <option value="gemini">Gemini</option>
+            <option value="anoman">Anoman</option>
+            <option value="claude">Claude</option>
+            <option value="gpt">GPT (OpenAI)</option>
+            <option value="deepseek">DeepSeek</option>
+          </select>
+        </div>
+        <div>
+          <label for="modelSelect">Pilihan Model</label>
+          <select id="modelSelect">
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+          </select>
+        </div>
+        <div>
+          <label>Rasio &amp; Jumlah Adegan</label>
+          <div class="row-2" style="gap:6px;">
+            <select id="ratioSelect">
+              <option value="9:16">9:16</option>
+              <option value="16:9">16:9</option>
+              <option value="1:1">1:1</option>
+            </select>
+            <select id="sceneCountSelect">
+              <option value="3">3 adegan</option>
+              <option value="4">4 adegan</option>
+              <option value="5">5 adegan</option>
+              <option value="6" selected>6 adegan</option>
+              <option value="7">7 adegan</option>
+              <option value="8">8 adegan</option>
+              <option value="9">9 adegan</option>
+              <option value="10">10 adegan</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
-    <label>Ekspresi / Reaksi Suara (Opsional)</label>
-    <div class="row-2">
-      <select id="expressionPreset" onchange="toggleCustomExpression()">
-        <option value="">Tanpa reaksi tambahan</option>
-        <option value="menghela napas pelan">Helaan napas (menghela napas pelan)</option>
-        <option value="tertawa kecil pelan">Ketawa kecil (tertawa kecil pelan)</option>
-        <option value="terkekeh geli">Terkekeh geli</option>
-        <option value="menarik napas panjang">Tarik napas panjang</option>
-        <option value="berdehem pelan">Berdehem pelan</option>
-        <option value="terkejut pelan">Terkejut pelan</option>
-        <option value="custom">Kustom (Tulis Sendiri)...</option>
-      </select>
-      <select id="expressionPosition">
-        <option value="awal">Di awal kalimat</option>
-        <option value="tengah">Di tengah kalimat</option>
-        <option value="akhir">Di akhir kalimat</option>
-      </select>
-    </div>
-    <input
-      type="text"
-      id="expressionCustom"
-      class="mt-8"
-      placeholder="Contoh: menghela napas kecewa lalu tertawa kecil"
-      style="display: none;"
-    />
+      <div class="ref-box">
+        <label style="margin-top:0;">Acuan Gaya Gambar Sebelum Generate</label>
+        <div class="ref-grid">
+          <button type="button" class="ref-btn active" id="ref_clay" onclick="pilihAcuan('clay')">1. Model Clay</button>
+          <button type="button" class="ref-btn" id="ref_2d" onclick="pilihAcuan('2d')">2. Model 2D</button>
+          <button type="button" class="ref-btn" id="ref_pixar" onclick="pilihAcuan('pixar')">3. Model 3D Pixar</button>
+          <button type="button" class="ref-btn" id="ref_realistic" onclick="pilihAcuan('realistic')">4. Model Realistik</button>
+          <button type="button" class="ref-btn" id="ref_whiteboard" onclick="pilihAcuan('whiteboard')">5. Model White Board</button>
+          <button type="button" class="ref-btn" id="ref_popup" onclick="pilihAcuan('popup')">6. Model Popup Buku</button>
+        </div>
+      </div>
 
-    <label>Naskah Teks</label>
-    <textarea id="scriptText" placeholder="Tulis naskah yang mau dibacakan di sini..."></textarea>
+      <button type="button" class="btn-primary" id="scriptBtn" onclick="buatNaskah()">1. Buat Naskah &amp; Generate Suara</button>
+      <div class="status" id="statusMsg"></div>
 
-    <button id="generateBtn" onclick="generateSpeech()">Buat Suara</button>
-    <div class="status" id="statusText"></div>
+      <div class="section-box" id="scriptVoiceSection">
+        <h2>2. Naskah Utuh &amp; Suara Narator</h2>
+        <label for="fullNarrationBox">Naskah Narasi Gabungan (Bisa Diedit)</label>
+        <textarea id="fullNarrationBox" style="min-height: 110px;"></textarea>
 
-    <div class="result" id="resultBox">
-      <audio id="audioPlayer" controls></audio>
-      <button type="button" id="downloadBtn" class="download-btn" onclick="downloadAudio()">⬇️ Download Audio (.WAV)</button>
-      <div class="hint">Jika di HP tidak otomatis tersimpan, tap titik tiga pada pemutar audio di atas lalu pilih Download.</div>
+        <div class="row-2">
+          <div>
+            <label for="voiceNameSelect">Karakter Suara TTS</label>
+            <select id="voiceNameSelect">
+              <option value="Kore">Kore</option>
+              <option value="Aoede">Aoede</option>
+              <option value="Puck">Puck</option>
+              <option value="Charon">Charon</option>
+              <option value="Fenrir">Fenrir</option>
+              <option value="Leda">Leda</option>
+              <option value="Zephyr">Zephyr</option>
+              <option value="Enceladus">Enceladus</option>
+            </select>
+          </div>
+          <div>
+            <label for="voiceStyleInput">Gaya Suara</label>
+            <input type="text" id="voiceStyleInput" value="ekspresif, jelas, dan seru" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-amber" id="voiceBtn" onclick="buatSuara()">Generate Ulang Suara Naskah</button>
+        <div class="voice-bar">
+          <audio id="fullAudioPlayer" controls></audio>
+          <a id="downloadAudioBtn" class="btn-download-audio" href="#" download="narasi-cerita.wav">⬇ Download Suara</a>
+        </div>
+        <div class="dur-info" id="durInfoText">Durasi suara total otomatis terhitung setelah suara dibuat.</div>
+      </div>
+
+      <div class="section-box" id="promptsSection">
+        <div class="prompt-header">
+          <h2 style="margin:0;">3. Prompt Tiap Adegan (1 Baris per Adegan)</h2>
+          <button type="button" class="btn-small" onclick="salinSemuaPrompt()">Salin Semua Baris</button>
+        </div>
+        <div id="scenePromptList"></div>
+
+        <div class="all-lines-box">
+          <label for="allPromptsTextarea">Gabungan Prompt Per Baris (Siap Copy)</label>
+          <textarea id="allPromptsTextarea" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="section-box" id="metaSection">
+        <h2>4. Prompt Thumbnail &amp; Metadata (YouTube &amp; Facebook)</h2>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Prompt Thumbnail (Dengan Teks Judul Sesuai Topik)</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('thumbnailPromptBox', 'Prompt thumbnail disalin.')">Salin</button>
+          </div>
+          <textarea id="thumbnailPromptBox" class="mono-area" style="min-height:76px;"></textarea>
+        </div>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Judul YouTube &amp; Facebook</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('videoTitleBox', 'Judul video disalin.')">Salin</button>
+          </div>
+          <input type="text" id="videoTitleBox" />
+        </div>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Deskripsi YouTube &amp; Facebook</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('videoDescBox', 'Deskripsi video disalin.')">Salin</button>
+          </div>
+          <textarea id="videoDescBox" style="min-height:140px;"></textarea>
+        </div>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Tag Video (Pisah Koma)</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('videoTagsBox', 'Tag video disalin.')">Salin</button>
+          </div>
+          <textarea id="videoTagsBox" class="mono-area" style="min-height:70px;"></textarea>
+        </div>
+      </div>
+
+      <div class="copied-toast" id="copyStatus"></div>
     </div>
   </div>
 
   <script>
-    let currentAudioBlob = null;
-    let currentAudioUrl = null;
+    var DAFTAR_MODEL = {
+      gemini: [
+        ['gemini-3.8-flash', 'Gemini 3.8 Flash'],
+        ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite']
+      ],
+      anoman: [
+        ['GANTI_MODEL_ANOMAN', 'Anoman Default']
+      ],
+      claude: [
+        ['claude-sonnet-4-5', 'Claude Sonnet 4.5'],
+        ['claude-haiku-4-5', 'Claude Haiku 4.5']
+      ],
+      gpt: [
+        ['gpt-4o-mini', 'GPT-4o Mini'],
+        ['gpt-4.1-mini', 'GPT-4.1 Mini'],
+        ['gpt-4o', 'GPT-4o']
+      ],
+      deepseek: [
+        ['deepseek-chat', 'DeepSeek Chat (V3)'],
+        ['deepseek-reasoner', 'DeepSeek Reasoner (R1)']
+      ]
+    };
 
-    function toggleCustomStyle() {
-      const preset = document.getElementById('stylePreset').value;
-      const customInput = document.getElementById('styleCustom');
-      customInput.style.display = preset === 'custom' ? 'block' : 'none';
+    var GAYA_ACUAN = {
+      clay: '3D clay animation style, handcrafted modeling clay texture, soft studio lighting',
+      '2d': '2D animated illustration style, crisp clean linework, vibrant flat colors',
+      pixar: 'Pixar-inspired 3D CGI animation style, expressive characters, rich depth lighting',
+      realistic: 'photorealistic live-action cinematography, natural lighting, realistic textures',
+      whiteboard: 'whiteboard animation style, clean hand-drawn marker sketch on bright white board',
+      popup: 'pop-up book scene, open book spread with layered paper cutouts, folded cardboard tabs, and standing diorama figures popping out from the pages'
+    };
+
+    var ATURAN_TANPA_DIALOG = 'no dialogue, no speaking, no mouth talking, silent action only, no subtitles, no text, no watermark';
+
+    var acuanTerpilih = 'clay';
+    var dataProyek = null;
+    var urlAudioTerakhir = null;
+
+    function gantiProvider() {
+      var p = document.getElementById('providerSelect').value;
+      var mSel = document.getElementById('modelSelect');
+      var list = DAFTAR_MODEL[p] || DAFTAR_MODEL.gemini;
+      mSel.innerHTML = '';
+      for (var i = 0; i < list.length; i++) {
+        var op = document.createElement('option');
+        op.value = list[i][0];
+        op.textContent = list[i][1];
+        mSel.appendChild(op);
+      }
     }
 
-    function toggleCustomExpression() {
-      const preset = document.getElementById('expressionPreset').value;
-      const customInput = document.getElementById('expressionCustom');
-      customInput.style.display = preset === 'custom' ? 'block' : 'none';
+    function pilihAcuan(kode) {
+      acuanTerpilih = kode;
+      var btns = document.querySelectorAll('.ref-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      var aktif = document.getElementById('ref_' + kode);
+      if (aktif) aktif.classList.add('active');
     }
 
-    function pcmToWav(pcmBase64, sampleRate = 24000) {
-      const binaryString = atob(pcmBase64);
-      const len = binaryString.length;
-      const pcmBytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) pcmBytes[i] = binaryString.charCodeAt(i);
-
-      const wavHeader = new ArrayBuffer(44);
-      const view = new DataView(wavHeader);
-      const writeString = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-
-      writeString(0, 'RIFF');
-      view.setUint32(4, 36 + len, true);
-      writeString(8, 'WAVE');
-      writeString(12, 'fmt ');
+    function pcmKeWav(b64, rate) {
+      var sr = rate || 24000;
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var buf = new ArrayBuffer(44);
+      var view = new DataView(buf);
+      function tulis(off, str) {
+        for (var j = 0; j < str.length; j++) view.setUint8(off + j, str.charCodeAt(j));
+      }
+      tulis(0, 'RIFF');
+      view.setUint32(4, 36 + bytes.length, true);
+      tulis(8, 'WAVE');
+      tulis(12, 'fmt ');
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true);
       view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * 2, true);
       view.setUint16(32, 2, true);
       view.setUint16(34, 16, true);
-      writeString(36, 'data');
-      view.setUint32(40, len, true);
-
-      return new Blob([wavHeader, pcmBytes], { type: 'audio/wav' });
+      tulis(36, 'data');
+      view.setUint32(40, bytes.length, true);
+      return new Blob([buf, bytes], { type: 'audio/wav' });
     }
 
-    function downloadAudio() {
-      if (!currentAudioBlob) return;
-
-      const fileName = 'umar-dan-izz-tts.wav';
-      const url = currentAudioUrl || URL.createObjectURL(currentAudioBlob);
-
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      link.rel = 'noopener';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    async function generateSpeech() {
-      const voiceName = document.getElementById('voiceName').value;
-      const stylePreset = document.getElementById('stylePreset').value;
-      const style = stylePreset === 'custom'
-        ? document.getElementById('styleCustom').value.trim()
-        : stylePreset;
-
-      const expressionPreset = document.getElementById('expressionPreset').value;
-      const expression = expressionPreset === 'custom'
-        ? document.getElementById('expressionCustom').value.trim()
-        : expressionPreset;
-
-      const expressionPosition = document.getElementById('expressionPosition').value;
-      const script = document.getElementById('scriptText').value.trim();
-
-      const btn = document.getElementById('generateBtn');
-      const status = document.getElementById('statusText');
-      const resultBox = document.getElementById('resultBox');
-
+    function buatSuara() {
+      var teks = document.getElementById('fullNarrationBox').value.trim();
+      var suara = document.getElementById('voiceNameSelect').value;
+      var gayaSuara = document.getElementById('voiceStyleInput').value.trim();
+      var status = document.getElementById('statusMsg');
+      var btn = document.getElementById('voiceBtn');
       status.textContent = '';
-      if (!script) {
-        status.textContent = 'Isi dulu naskah teks-nya ya.';
+
+      if (!teks) {
+        status.textContent = 'Naskah suara masih kosong.';
+        return Promise.resolve();
+      }
+      btn.disabled = true;
+      btn.textContent = 'Membuat suara narasi...';
+
+      return fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: teks, voiceName: suara, style: gayaSuara })
+      })
+        .then(function(r) {
+          return r.json().then(function(d) {
+            if (!r.ok) throw new Error(d.error || 'Gagal membuat suara');
+            return d;
+          });
+        })
+        .then(function(d) {
+          var mime = d.mimeType || '';
+          var blob;
+          var ekstensi = 'wav';
+          if (mime.indexOf('pcm') !== -1 || mime.indexOf('L16') !== -1) {
+            blob = pcmKeWav(d.base64Data, 24000);
+          } else {
+            var bin = atob(d.base64Data);
+            var arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            blob = new Blob([arr], { type: mime || 'audio/wav' });
+            if (mime.indexOf('mp3') !== -1 || mime.indexOf('mpeg') !== -1) ekstensi = 'mp3';
+            else if (mime.indexOf('ogg') !== -1) ekstensi = 'ogg';
+          }
+
+          if (urlAudioTerakhir) {
+            URL.revokeObjectURL(urlAudioTerakhir);
+          }
+          urlAudioTerakhir = URL.createObjectURL(blob);
+
+          var audioEl = document.getElementById('fullAudioPlayer');
+          audioEl.src = urlAudioTerakhir;
+
+          var dlBtn = document.getElementById('downloadAudioBtn');
+          dlBtn.href = urlAudioTerakhir;
+          dlBtn.download = 'narasi-cerita.' + ekstensi;
+          dlBtn.style.display = 'inline-block';
+
+          audioEl.onloadedmetadata = function() {
+            var dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : 0;
+            var jml = (dataProyek && dataProyek.scenes) ? dataProyek.scenes.length : 1;
+            if (dur > 0) {
+              document.getElementById('durInfoText').textContent =
+                'Durasi suara total: ' + dur.toFixed(1) + ' detik • Rata-rata ' + (dur / jml).toFixed(1) + ' detik per adegan';
+            }
+          };
+        })
+        .catch(function(err) {
+          status.textContent = 'Error suara: ' + err.message;
+        })
+        .finally(function() {
+          btn.disabled = false;
+          btn.textContent = 'Generate Ulang Suara Naskah';
+        });
+    }
+
+    function buatSatuBarisPrompt(adegan, ideTeks, rasio, idx) {
+      var nar = (adegan && adegan.narration) ? String(adegan.narration).replace(/\s+/g, ' ').trim() : '';
+      var styleDesc = GAYA_ACUAN[acuanTerpilih] || GAYA_ACUAN.clay;
+      var aksi = nar || ('scene ' + (idx + 1) + ' of story about ' + ideTeks);
+
+      return (
+        styleDesc + ', ' + aksi + ', ' + ATURAN_TANPA_DIALOG + ', no text, aspect ratio ' + rasio
+      ).replace(/\s+/g, ' ').trim();
+    }
+
+    function renderDaftarPrompt(scenes, ideTeks, rasio) {
+      var listEl = document.getElementById('scenePromptList');
+      var allBox = document.getElementById('allPromptsTextarea');
+      listEl.innerHTML = '';
+
+      var lines = [];
+      for (var i = 0; i < scenes.length; i++) {
+        var line = buatSatuBarisPrompt(scenes[i], ideTeks, rasio, i);
+        lines.push(line);
+
+        var row = document.createElement('div');
+        row.className = 'scene-row';
+
+        var numSpan = document.createElement('span');
+        numSpan.className = 'scene-num';
+        numSpan.textContent = 'Adegan ' + (i + 1) + ':';
+
+        var codeDiv = document.createElement('div');
+        codeDiv.className = 'prompt-line';
+        codeDiv.textContent = line;
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn-small';
+        copyBtn.textContent = 'Salin';
+        copyBtn.setAttribute('data-line', line);
+        copyBtn.onclick = function() {
+          salinTeks(this.getAttribute('data-line'), 'Baris prompt berhasil disalin.');
+        };
+
+        row.appendChild(numSpan);
+        row.appendChild(codeDiv);
+        row.appendChild(copyBtn);
+        listEl.appendChild(row);
+      }
+
+      allBox.value = lines.join('\n');
+    }
+
+    function buatTeksThumbnailSingkat(ideTeks) {
+      var bersih = String(ideTeks || 'WHAT IF')
+        .replace(/^(buat\s+cerita\s+|bagaimana\s+jika\s+)/i, '')
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .trim()
+        .toUpperCase();
+      var kata = bersih.split(/\s+/).filter(function(w) { return w.length > 0; });
+      if (!kata.length) return 'WHAT IF?!';
+      return kata.slice(0, 4).join(' ') + '?!';
+    }
+
+    function isiMetadata(d, ideTeks, narasiGabungan, rasio) {
+      var styleDesc = GAYA_ACUAN[acuanTerpilih] || GAYA_ACUAN.clay;
+      var teksThumb = buatTeksThumbnailSingkat(ideTeks);
+      var thumbPrompt = (
+        'Eye-catching video thumbnail scene, ' + styleDesc +
+        ', bold 3D stylized headline text reading "' + teksThumb + '" prominently placed in the upper/side frame with thick outline and high contrast so it is clearly readable, expressive focal subject depicting ' +
+        ideTeks + ', dramatic lighting, ' + ATURAN_TANPA_DIALOG + ', aspect ratio ' + rasio
+      ).replace(/\s+/g, ' ').trim();
+
+      var ringkasIde = String(ideTeks || 'Cerita Animasi').replace(/\s+/g, ' ').trim();
+      var judul = d.title || d.videoTitle || ('Cerita Animasi: ' + ringkasIde.slice(0, 72));
+
+      var deskripsi = d.description || d.videoDescription || (
+        judul + '\n\n' +
+        narasiGabungan + '\n\n' +
+        'Tonton sampai habis dan bagikan ke teman-temanmu di YouTube dan Facebook!\n' +
+        '#animasi #ceritaanimasi #whatif #indonesia #shorts #reels'
+      );
+
+      var kataKunci = ringkasIde
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter(function(k) { return k.length > 2; });
+
+      var tagDasar = ['animasi', 'cerita animasi', 'what if', 'cerita seru', 'fiksi ilmiah', 'youtube shorts', 'facebook reels'];
+      var gabunganTag = kataKunci.concat(tagDasar);
+      var unikTag = [];
+      for (var i = 0; i < gabunganTag.length; i++) {
+        if (unikTag.indexOf(gabunganTag[i]) === -1) unikTag.push(gabunganTag[i]);
+      }
+
+      var tagsText = Array.isArray(d.tags) && d.tags.length
+        ? d.tags.join(', ')
+        : (d.tags || unikTag.slice(0, 15).join(', '));
+
+      document.getElementById('thumbnailPromptBox').value = d.thumbnailPrompt || thumbPrompt;
+      document.getElementById('videoTitleBox').value = judul;
+      document.getElementById('videoDescBox').value = deskripsi;
+      document.getElementById('videoTagsBox').value = tagsText;
+    }
+
+    function salinDariId(idElemen, pesan) {
+      var el = document.getElementById(idElemen);
+      if (!el || !el.value) return;
+      if (typeof el.select === 'function') el.select();
+      salinTeks(el.value, pesan);
+    }
+
+    function salinTeks(teks, pesan) {
+      var toast = document.getElementById('copyStatus');
+      toast.style.display = 'block';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(function() {
+          toast.textContent = pesan;
+        }).catch(function() {
+          toast.textContent = 'Silakan blok teks lalu tekan Ctrl+C.';
+        });
+      } else {
+        toast.textContent = 'Silakan blok teks lalu tekan Ctrl+C.';
+      }
+    }
+
+    function salinSemuaPrompt() {
+      salinDariId('allPromptsTextarea', 'Semua baris prompt berhasil disalin.');
+    }
+
+    function buatNaskah() {
+      var ide = document.getElementById('ideaInput').value.trim();
+      var prov = document.getElementById('providerSelect').value;
+      var mod = document.getElementById('modelSelect').value;
+      var rasio = document.getElementById('ratioSelect').value;
+      var jml = Number(document.getElementById('sceneCountSelect').value) || 6;
+      var status = document.getElementById('statusMsg');
+      var btn = document.getElementById('scriptBtn');
+      status.textContent = '';
+      document.getElementById('copyStatus').style.display = 'none';
+
+      if (!ide) {
+        status.textContent = 'Isi dulu ide ceritanya di kotak Ide Cerita ya.';
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Sedang memproses suara...';
-      resultBox.style.display = 'none';
+      btn.textContent = 'Menyusun naskah, prompt & metadata...';
+      document.getElementById('scriptVoiceSection').style.display = 'none';
+      document.getElementById('promptsSection').style.display = 'none';
+      document.getElementById('metaSection').style.display = 'none';
 
-      try {
-        const response = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ voiceName, style, expression, expressionPosition, script })
+      fetch('/api/script', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: prov,
+          model: mod,
+          idea: ide,
+          ratio: rasio,
+          sceneCount: jml,
+          imageStyle: acuanTerpilih,
+          noDialogue: true
+        })
+      })
+        .then(function(r) {
+          return r.json().then(function(d) {
+            if (!r.ok) throw new Error(d.error || 'Gagal membuat naskah');
+            return d;
+          });
+        })
+        .then(function(d) {
+          var scenes = Array.isArray(d.scenes) && d.scenes.length
+            ? d.scenes
+            : Array.from({ length: jml }, function(_, idx) {
+                return { narration: 'Adegan ' + (idx + 1) + ': ' + ide + '.' };
+              });
+
+          dataProyek = { fullNarration: d.fullNarration, scenes: scenes };
+
+          var narasiGabungan = d.fullNarration || scenes.map(function(s) { return s.narration || ''; }).join(' ');
+          document.getElementById('fullNarrationBox').value = narasiGabungan;
+
+          renderDaftarPrompt(scenes, ide, rasio);
+          isiMetadata(d, ide, narasiGabungan, rasio);
+
+          document.getElementById('scriptVoiceSection').style.display = 'block';
+          document.getElementById('promptsSection').style.display = 'block';
+          document.getElementById('metaSection').style.display = 'block';
+
+          return buatSuara();
+        })
+        .catch(function(err) {
+          status.textContent = 'Error: ' + err.message;
+        })
+        .finally(function() {
+          btn.disabled = false;
+          btn.textContent = '1. Buat Naskah & Generate Suara';
         });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Gagal memproses suara');
-
-        const mimeType = data.mimeType || '';
-        const base64Data = data.base64Data;
-
-        let audioBlob;
-        if (mimeType.includes('pcm') || mimeType.includes('L16')) {
-          audioBlob = pcmToWav(base64Data, 24000);
-        } else {
-          const byteChars = atob(base64Data);
-          const byteNumbers = new Array(byteChars.length);
-          for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
-          audioBlob = new Blob([new Uint8Array(byteNumbers)], { type: mimeType || 'audio/wav' });
-        }
-
-        if (currentAudioUrl) {
-          URL.revokeObjectURL(currentAudioUrl);
-        }
-
-        currentAudioBlob = audioBlob;
-        currentAudioUrl = URL.createObjectURL(audioBlob);
-
-        document.getElementById('audioPlayer').src = currentAudioUrl;
-        resultBox.style.display = 'block';
-      } catch (err) {
-        status.textContent = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Buat Suara';
-      }
     }
   </script>
 </body>
